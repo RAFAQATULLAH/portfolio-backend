@@ -3,7 +3,7 @@ import cors from 'cors';
 import helmet from 'helmet';
 import pino from 'pino';
 import { pinoHttp } from 'pino-http';
-import rateLimit from 'express-rate-limit';
+import { rateLimit } from 'express-rate-limit';
 import compression from 'compression';
 import { env } from './config/env.js';
 import { errorHandler } from './middleware/errorHandler.js';
