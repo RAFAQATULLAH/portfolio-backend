@@ -8,6 +8,7 @@ import { asyncHandler } from '../middleware/asyncHandler.js';
 import { revalidatePublicContent } from './revalidate.js';
 import { slugify } from './slug.js';
 import { throwDatabaseError } from './database.js';
+import { clearPublicDataCache } from './publicDataCache.js';
 
 type Tables = Database['public']['Tables'];
 export type TableName = 'projects' | 'skills' | 'experience' | 'education' | 'testimonials' | 'blog_posts';
@@ -269,6 +270,7 @@ export function createCrudController<
     const slugged = await withUniqueSlug(table, request.body);
     const payload = schemas.createSchema.parse(slugged);
     const data = await operations.insert(payload);
+    clearPublicDataCache(table);
     await revalidatePublicContent();
     const body: ApiResponse<TableRow<T>> = { data, error: null };
     response.status(201).json(body);
@@ -279,6 +281,7 @@ export function createCrudController<
     const payload = schemas.updateSchema.parse(slugged);
     const data = await operations.update(id, payload);
     if (!data) throw new AppError(`${table} record not found`, 404, 'NOT_FOUND');
+    clearPublicDataCache(table);
     await revalidatePublicContent();
     const body: ApiResponse<TableRow<T>> = { data, error: null };
     response.json(body);
@@ -286,6 +289,7 @@ export function createCrudController<
   const remove: RequestHandler = asyncHandler(async (request, response): Promise<void> => {
     const id = await operations.delete(idFromRequest(request));
     if (!id) throw new AppError(`${table} record not found`, 404, 'NOT_FOUND');
+    clearPublicDataCache(table);
     await revalidatePublicContent();
     const body: ApiResponse<{ id: string; deleted: true }> = { data: { id, deleted: true }, error: null };
     response.json(body);

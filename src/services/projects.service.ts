@@ -8,6 +8,11 @@ export interface ProjectFilters { page: number; limit: number; featured?: boolea
 const projectLists = new TTLCache<Paginated<Project>>();
 const projectDetails = new TTLCache<Project | null>();
 
+export function clearProjectsCache(): void {
+  projectLists.clear();
+  projectDetails.clear();
+}
+
 export async function listProjects(filters: ProjectFilters): Promise<Paginated<Project>> {
   const key = JSON.stringify(filters);
   return projectLists.getOrLoad(key, async () => {

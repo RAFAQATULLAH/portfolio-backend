@@ -5,6 +5,9 @@ import { TTLCache } from './ttlCache.js';
 export type SkillRow = Database['public']['Tables']['skills']['Row'];
 export type SkillsByCategory = Record<string, Skill[]>;
 const skillsCache = new TTLCache<SkillsByCategory>();
+export function clearSkillsCache(): void {
+  skillsCache.clear();
+}
 export async function listSkills(): Promise<SkillsByCategory> {
   return skillsCache.getOrLoad('all', async () => {
     const { data, error } = await supabaseAdmin.from('skills').select('*').order('sort_order', { ascending: true });

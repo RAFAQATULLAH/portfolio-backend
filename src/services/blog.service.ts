@@ -6,6 +6,10 @@ export type BlogPostRow = Database['public']['Tables']['blog_posts']['Row'];
 export interface BlogFilters { page: number; limit: number; tag?: string }
 const lists = new TTLCache<Paginated<BlogPost>>();
 const details = new TTLCache<BlogPost | null>();
+export function clearBlogCache(): void {
+  lists.clear();
+  details.clear();
+}
 export async function listBlogPosts(filters: BlogFilters): Promise<Paginated<BlogPost>> {
   return lists.getOrLoad(JSON.stringify(filters), async () => {
     let query = supabaseAdmin.from('blog_posts').select('*', { count: 'exact' }).eq('status', 'published');
