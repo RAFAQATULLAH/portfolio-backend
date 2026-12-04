@@ -18,7 +18,20 @@ export const app = express();
 
 app.disable('x-powered-by');
 app.use(helmet());
-app.use(cors({ origin: env.CLIENT_URL, credentials: true }));
+const allowedClientOrigins = new Set([new URL(env.CLIENT_URL).origin, ...env.CORS_ORIGINS]);
+app.use(cors({
+  origin(origin, callback) {
+    if (!origin) { callback(null, true); return; }
+    let normalizedOrigin: string;
+    try { normalizedOrigin = new URL(origin).origin; }
+    catch { callback(new Error('Invalid request origin')); return; }
+    if (!allowedClientOrigins.has(normalizedOrigin)) { callback(new Error('CORS origin is not allowed')); return; }
+    callback(null, true);
+  },
+  credentials: true,
+  methods: ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Authorization', 'Content-Type'],
+}));
 app.use(express.json({ limit: '1mb' }));
 app.use(compression());
 app.use(pinoHttp({ logger }));
